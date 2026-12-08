@@ -1,0 +1,7 @@
+safetensors
+ai-edge-litert
+sentencepiece
+resampy
+soundfile
+librosa
+typing_extensions

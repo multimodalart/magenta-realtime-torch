@@ -42,6 +42,32 @@ model.load_processor()
 audio, state = model.generate(style="lo-fi hip hop", frames=50)   # ~2s, 48kHz stereo
 ```
 
+## 🎸 Magenta RealTime 3 (audio-to-audio) in PyTorch
+
+[`magenta_rt/torch/mrt3.py`](magenta_rt/torch/mrt3.py) ports the
+[MRT3](https://huggingface.co/google/magenta-realtime-3) encoder–decoder Depthformer
+(2.3B) to PyTorch, and [`mrt3_engine.py`](magenta_rt/torch/mrt3_engine.py) runs the live
+accompaniment loop: SpectroStream encoder → one Depthformer step → streaming decoder,
+one 40 ms frame at a time, captured in a CUDA graph. At greedy settings it reproduces
+the JAX reference token for token, including the batch-2 Mirror (logit guidance) path
+used by the `hello_a2a` app.
+
+- **Weights (🤗):** [`magenta-community/magenta-realtime-3`](https://huggingface.co/magenta-community/magenta-realtime-3), or load Google's checkpoint directly with `load_models(None, jax_checkpoint=..., encoder_path=...)`
+- **Live demo:** [Hello A2A on ZeroGPU](https://huggingface.co/spaces/magenta-community/magenta-rt3-hello-a2a), source in [`examples/hello_a2a_web/`](examples/hello_a2a_web/): the upstream `hello_a2a` React UI with a browser host in place of the macOS app (`web/build.sh <path to hello_a2a/ui>` builds the page)
+- **Speed:** ~31 ms per frame (bf16, batch 2) on a ZeroGPU `large` slice; the real-time budget is 40 ms
+
+```python
+import numpy as np, torch
+from magenta_rt.torch.mrt3_engine import A2AEngine, load_models
+model, enc, dec, quant = load_models("path/to/magenta-realtime-3", device="cuda")
+eng = A2AEngine(model, enc, dec, quant)
+eng.capture()
+eng.set_controls(style=[646, 985, 132, 124] + [-1] * 8, role=3)
+out = eng.process(np.zeros((1920, 2), np.float32))
+```
+
+Parity scripts live in [`torch_port/mrt3_*.py`](torch_port/).
+
 ## Repo Highlights
 
 - `magenta_rt/` — Python inference library (JAX / MLX backends).
