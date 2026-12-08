@@ -53,7 +53,7 @@ the JAX reference token for token, including the batch-2 Mirror (logit guidance)
 used by the `hello_a2a` app.
 
 - **Weights (🤗):** [`magenta-community/magenta-realtime-3`](https://huggingface.co/magenta-community/magenta-realtime-3), or load Google's checkpoint directly with `load_models(None, jax_checkpoint=..., encoder_path=...)`
-- **Live demo:** [Hello A2A on ZeroGPU](https://huggingface.co/spaces/magenta-community/magenta-rt3-hello-a2a), source in [`examples/hello_a2a_web/`](examples/hello_a2a_web/): the upstream `hello_a2a` React UI with a browser host in place of the macOS app (`web/build.sh <path to hello_a2a/ui>` builds the page)
+- **Live demo:** [Hello A2A on ZeroGPU](https://huggingface.co/spaces/magenta-community/magenta-rt3), source in [`examples/hello_a2a_web/`](examples/hello_a2a_web/): the upstream `hello_a2a` React UI with a browser host in place of the macOS app (`web/build.sh <path to hello_a2a/ui>` builds the page)
 - **Speed:** ~31 ms per frame (bf16, batch 2) on a ZeroGPU `large` slice; the real-time budget is 40 ms
 
 ```python
